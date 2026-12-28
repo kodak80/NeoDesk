@@ -7,7 +7,7 @@
 .export put_pointers
 .export get_pointers
 
-.module put_pointers
+put_pointers:
 	movem.l	d3/a2-a6, -(sp)
 	movem.l	4+24(sp), a2/a3
 	lea	ptrs, a5
@@ -80,7 +80,7 @@ pp8:	pea	(a1)		; push type string
 ;			A0	   A1	      4(sp) A3
 ;
 
-.module get_pointers
+get_pointers:
 	movem.l	a3-a5, -(sp)
 	move.l	4+12(sp), a3
 	lea	ptrs, a5
@@ -132,6 +132,6 @@ gp1:	clr.b	(a4)
 
 
 .bss
-.module temp
+temp:
 	ds.b	200
 ptrs:	ds.l	30

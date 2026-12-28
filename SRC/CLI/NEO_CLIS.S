@@ -860,7 +860,8 @@ ccon2:  add     d0, d0
         jsr     t1tbl(pc,d0)
         movem.l (sp)+, #t1reg
         rte
-t1tbl:  dc.w    txz-t1tbl, cconin-t1tbl, cconout-t1tbl, txz-t1tbl
+t1tbl:
+  dc.w    txz-t1tbl, cconin-t1tbl, cconout-t1tbl, txz-t1tbl
         dc.w    txz-t1tbl, txz-t1tbl, crawio-t1tbl, crawcin-t1tbl
         dc.w    cnecin-t1tbl, cconws-t1tbl, cconrs-t1tbl, _bconst-t1tbl
         dc.w    txz-t1tbl, txz-t1tbl, txz-t1tbl, txz-t1tbl, cconos-t1tbl

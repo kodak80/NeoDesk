@@ -3308,7 +3308,7 @@ void dodebug()
       if( parms==3 )
       {
         func_parm = parmptr[2];
-        redirect( path, &debug_hand, &Fcreate, "creat", 0 );
+        redirect( path, &debug_hand, (long (*)(const char *p, int m))&Fcreate, "creat", 0 );
       }
       else debug_hand = 2;
     else if( debug_hand > 5 ) Fclose(debug_hand);
@@ -6225,25 +6225,25 @@ int redirect( char *str, int *hand,
 
 f_redir()
 {
-  return( redirect( output[parse_lev-1], &redir_hand[parse_lev], &Fcreate,
+  return( redirect( output[parse_lev-1], &redir_hand[parse_lev], (long (*)(const char *p, int m))&Fcreate,
       "creat", 0 ) );
 }
 
 f_eredir()
 {
-  return( redirect( _error[parse_lev-1+1], &eredir_hand[parse_lev], &Fcreate,
+  return( redirect( _error[parse_lev-1+1], &eredir_hand[parse_lev], (long (*)(const char *p, int m))&Fcreate,
       "creat", 0 ) );
 }
 
 f_iredir()
 {
-  return( redirect( input[parse_lev-1], &iredir_hand[parse_lev], &Fopen,
+  return( redirect( input[parse_lev-1], &iredir_hand[parse_lev], (long (*)(const char *p, int m))&Fopen,
       op, 0 ) );
 }
 
 f_redira()	/* output redirect with append */
 {
-  if( !redirect( output[parse_lev-1], &redir_hand[parse_lev], &Fopen,
+  if( !redirect( output[parse_lev-1], &redir_hand[parse_lev], (long (*)(const char *p, int m))&Fopen,
       op, 0 ) ) return(0);
   Fseek( 0L, redir_hand[parse_lev], 2 );
   return(1);
@@ -6251,7 +6251,7 @@ f_redira()	/* output redirect with append */
 
 f_ioredir()	/* input and output redirect */
 {
-  if( !redirect( input[parse_lev-1], &iredir_hand[parse_lev], &Fopen,
+  if( !redirect( input[parse_lev-1], &iredir_hand[parse_lev], (long (*)(const char *p, int m))&Fopen,
       op, 2 ) ) return(0);
   redir_hand[parse_lev] = iredir_hand[parse_lev];
   strcpy( output[parse_lev-1], input[parse_lev-1] );

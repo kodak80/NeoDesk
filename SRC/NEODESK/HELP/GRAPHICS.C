@@ -1,6 +1,7 @@
 #include "vdi.h"
 #include "aes.h"
 #include "tos.h"
+#include "pc10.h"
 #include "string.h"
 typedef struct { int x, y, w, h; } Rect;
 #define _GRAPHICS

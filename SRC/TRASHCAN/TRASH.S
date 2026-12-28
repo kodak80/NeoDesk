@@ -12,7 +12,7 @@ call_w_save:    movem.l #ra2d2, call_sav
                 movea.l (a7)+, a0
                 jsr     (a0)
                 clr.l	-(a7)
-                movem.l call_sav(pc), #ra2d2
+                movem.l call_sav, #ra2d2
                 move.l  retsav(pc), -(a7)
                 rts
 

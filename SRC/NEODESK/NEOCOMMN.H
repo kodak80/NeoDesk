@@ -13,6 +13,7 @@
 #endif
 #include "multevnt.h"
 #include "vdi.h"
+#include "pc10.h"
 #include "\source\neodesk\dither.h"
 #include "xwind.h"
 

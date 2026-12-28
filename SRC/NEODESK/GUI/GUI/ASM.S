@@ -67,7 +67,7 @@ bv1:	move.l	old_mbutv, -(sp)
 
 .export u_ptext, u_tedinfo, u_object
 
-.module u_ptext
+u_ptext:
 	ext.l	d0
 	lsl.l	#3, d0
 	move.l	d0, d1
@@ -77,7 +77,7 @@ bv1:	move.l	old_mbutv, -(sp)
 	move.l	(a0), a0
 	rts
 
-.module u_tedinfo
+u_tedinfo:
 	ext.l	d0
 	lsl.l	#3, d0
 	move.l	d0, d1
@@ -91,7 +91,7 @@ bv1:	move.l	old_mbutv, -(sp)
 ut1:	move.l	(a1), a0
 	rts
 
-.module u_obspec
+u_obspec:
 	ext.l	d0
 	lsl.l	#3, d0
 	move.l	d0, d1
@@ -100,7 +100,7 @@ ut1:	move.l	(a1), a0
 	lea	12(a0,d0.l), a0
 	rts
 
-.module u_object
+u_object:
 	ext.l	d0
 	lsl.l	#3, d0
 	adda.l	d0, a0

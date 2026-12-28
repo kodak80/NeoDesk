@@ -628,7 +628,7 @@ ng3:    move.l  #new_rte, 6(a0) ; set the return address to my routine
         addq.b  #1, nestcnt     ; increment the nesting level counter
 ;       bra.b   ng9             ; get out  *********/
 
-ng9:    movem.l t1rsav(pc), #t1reg
+ng9:    movem.l t1rsav, #t1reg
         move.l  dosvec(pc), -(sp)
         rts
 
@@ -667,10 +667,10 @@ mf:     tst.b   do_malloc
 
 ffopen:
         tst.b   fopen           ; do we want to trap it?
-        beq.b   ng9
+        beq     ng9
         clr.b   fopen
         move.l  2(a0), -(sp)
-        bsr.b   rpathend        ; get just the filename
+        bsr     rpathend        ; get just the filename
         move.l  (sp)+, 2(a0)    ; and set for Fopen
         bra     ng9
 
@@ -718,12 +718,14 @@ fsret:  tst     d0
 t1tabl: dc.b    $0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, $2, -1, -1
         dc.b    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, $4, $0, -1, $6
 .align  2
-t1jtbl: dc.w    pterm-t1pc, ffopen-t1pc, pexc-t1pc, fsfir-t1pc
+t1jtbl:
+ dc.w    pterm-t1pc, ffopen-t1pc, pexc-t1pc, fsfir-t1pc
 .ELSE
 t1tabl: dc.b    $0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, $2, -1, -1
         dc.b    -1, -1, -1, -1, -1, -1, -1, -1, $4, $6, $6, $8, $0, -1, $a
 .align  2
-t1jtbl: dc.w    pterm-t1pc, ffopen-t1pc, mall-t1pc, mfms-t1pc, pexc-t1pc
+t1jtbl:
+ dc.w    pterm-t1pc, ffopen-t1pc, mall-t1pc, mfms-t1pc, pexc-t1pc
         dc.w    fsfir-t1pc
 
         .import pgmsize
@@ -763,7 +765,7 @@ bp1:    subq    #1, d2                  ; more bytes left to clear?
         blt.b   bp3
         move.b  d3, (a0)+               ; clear one byte
         bra.b   bp1
-bp3:    movem.l bprsav(pc), #bpregs
+bp3:    movem.l bprsav, #bpregs
 bp_rest:movea.l bp_addr(pc), a0
         move.l  old_bp(pc), (a0)        ; restore old basepage
         move.l  bp_save(pc), a0         ; and get out
@@ -989,13 +991,15 @@ t2tabl: dc.b    $0, -1, -1, $1, -1, -1, -1, -1, -1, -1, -1, -1, -1, $2, $2  ; 10
         dc.b    -1, $5, $E, $6, -1, $7, -1, -1, -1, -1, $8, -1, -1, -1, -1  ; 100-114
         dc.b    -1, -1, -1, -1, -1, $9, $A, -1, -1, $B, $C
 .align  2
-t2jtbl: dc.w    apinit-t2j, apfind-t2j, evnt-t2j, fsel-t2j, fselx-t2j
+t2jtbl:
+ dc.w    apinit-t2j, apfind-t2j, evnt-t2j, fsel-t2j, fselx-t2j
         dc.w    wopen-t2j, wdel-t2j, wset-t2j, rsload-t2j, shread-t2j
         dc.w    shwrit-t2j, shfind-t2j, shenv-t2j, mnubar-t2j, wclose-t2j
 .ELSE
 t2tabl: dc.b    $0, -1, -1, -1, -1, -1, -1, -1, -1, -1, $1, $2, -1, -1, $3, $4
 .align  2
-t2jtbl: dc.w    rsload-t2j, shread-t2j, shwrit-t2j, shfind-t2j, shenv-t2j
+t2jtbl:
+ dc.w    rsload-t2j, shread-t2j, shwrit-t2j, shfind-t2j, shenv-t2j
 .ENDIF
 
         dc.b    'XBRA'
@@ -1420,7 +1424,7 @@ new_rte3:
         move.l	sp, -(a0)
         move.l	a0, sp
         movea.l open_wind(pc), a0
-        movem.w	j2dat(pc), d0/d1
+        movem.w	j2dat, d0/d1
         jsr     (a0)
         move.l	(sp), sp
         movem.l (sp)+, #r3reg
@@ -1567,7 +1571,7 @@ dp00:   addq	#8, sp			; remove vector pointer/timer
 	move.l	$4ba.w, d0
 	add.l	#WAIT_TICS, d0
 	move.l	d0, last_prn
-dpx:	movem.l	dprsav2(pc), #dpreg2
+dpx:	movem.l	dprsav2, #dpreg2
 	tst.w	_longframe.w		; 004: preserve sr
 	beq.b	dpx1
 	clr	-(sp)
@@ -1699,7 +1703,7 @@ dpret:;;  subq    #1, count2
       ;;  bge.b   doprret
 prout:;;  clr     count2
       ;;  move    (sp)+, sr
-        movem.l dprsav(pc), #dpreg
+        movem.l dprsav, #dpreg
         clr.b   in_200
 intim:  move.l  timvec(pc), -(sp)
         rts

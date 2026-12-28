@@ -1,0 +1,62 @@
+NeoDesk 4.06 - building with Pure C 1.0 (Sep 1991)
+==================================================
+
+Everything at once
+  1. Put this whole repository in a folder on the Atari's hard disk (or
+     Hatari's drive folder), for example C:\NEODESK.
+  2. Have Pure C in \PURE_C on the same drive.
+  3. Run PUREC10\BUILD.TTP with no parameters.
+     If Pure C is somewhere else, give its folder as the parameter:
+     D:\PURE_C
+
+  It compiles, links and packs all of the programs. It stops at the first
+  error; PUREC10\BUILD.LOG then has the message at the end. A long Pure C
+  path can make a command longer than TOS allows; BUILD.TTP says so.
+  The commands are in BUILD.LST. Object files go to PUREC10\O.
+
+One program, in the Pure C shell (PC.PRG)
+  1. Project/Select: a .PRJ file in PUREC10
+  2. Project/Make all
+  The project files set all of the options. The shell shows many warnings,
+  which is normal for this source. Object files go next to the sources.
+
+What you get, all in PUREC10
+  NEODESK.EXE     the desktop (made by BUILD.TTP only)
+  NEOLOAD.PRG     starts it
+  NEOCNTRL.ACC    control panel
+  NEOQUEUE.ACC    printer queue
+  TRASHCAN.ACC    recoverable trashcan
+  NEO_CLI.ACC     command line, and CFG_CLI.PRG to set it up
+  INF_LOAD.PRG    .INF file converter
+
+  To try them, copy them over the files of an installed NeoDesk 4.06.
+  They use the same .RSC, .HLP and .NIC files.
+
+How NEODESK.EXE is made
+  It is NEODESK1.PRG with six more programs packed on the end. COMPRES5.TTP
+  adds them: ND_VDI, NEODES22 (as NEODESK2.EXE), GUI, HELP, ICONEDIT and
+  SETTINGS (as DATA.EXE). After a Make in the shell, do the packing with
+  the last lines of BUILD.LST, or run BUILD.TTP. UTIL\COMPRESS\COMPRES5.TTP
+  did not work on a 68000; BUILD.TTP makes a new one from its source.
+
+Files that are not from the original source
+  PUREC10\            this folder
+  LIB\NEW_GEM.LIB     from Geneva's PROGRAM folder
+  LIB\MULTEVNT.C      rewritten from the way the source uses it
+  LIB\CALWSAVE.S      the routine from TRASH.S
+  LIB\PC10BIND.S      system calls that Pure C 1.0's library lacks
+  INCLUDE\NEW_AES.H   from Geneva's PROGRAM folder
+  INCLUDE\PC10.H      definitions that Pure C 1.0's headers lack
+  INCLUDE\IERRNO.H, LERRNO.H, MULTEVNT.H   rewritten
+
+Differences from the released 4.06
+  - PCSTART.O is used in place of PCSTARTN.O, which was not published. It
+    is the same code plus a check for a maths chip.
+  - The released 4.06 crashes on an ST (68000) when Help is opened. This
+    build does not. The cause was not found.
+
+Tested in Hatari: TOS 1.04, 4 MB ST, mono, next to the released 4.06: the
+desktop, windows, menus, About, a settings dialog, the icon editor, copying
+a folder, and opening each accessory. It also runs with Geneva 1.09.
+INF_LOAD.PRG and CFG_CLI.PRG were built but not run. Not tested: real
+hardware, color, other TOS versions, MiNT, Pure C 1.1.

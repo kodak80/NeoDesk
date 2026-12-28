@@ -1,0 +1,15 @@
+; BUILD.TTP: compiles, links and packs everything
+build.ttp
+
+.C [ -C -P -F9999  ]
+.S [ -S -DDEBUG=0 -DDEMO=0 -I..\SRC\NEODESK\ ]
+.L [ -S=4096 ]
+
+=
+
+PCSTART.O
+BUILD.C
+
+PCSTDLIB.LIB
+PCTOSLIB.LIB
+PCSTDLIB.LIB

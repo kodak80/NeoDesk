@@ -1,0 +1,15 @@
+; COMPRES5.TTP: packs the .EXE files into NEODESK.EXE
+compres5.ttp
+
+.C [ -C -P -F9999  ]
+.S [ -S -DDEBUG=0 -DDEMO=0 -I..\SRC\NEODESK\ ]
+.L [ -S=8192 ]
+
+=
+
+PCSTART.O
+..\UTIL\COMPRESS\COMPRES5.C
+
+PCSTDLIB.LIB
+PCTOSLIB.LIB
+PCSTDLIB.LIB

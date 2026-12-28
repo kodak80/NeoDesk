@@ -1,5 +1,5 @@
 #ifdef GNVAHELP
-  #include "\source\neodesk\dither.h"
+  #include "dither.h"
   #include "lerrno.h"
   void xmfree( void *addr );
   void *xmalloc( long size );

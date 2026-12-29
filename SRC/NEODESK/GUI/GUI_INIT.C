@@ -33,6 +33,7 @@ GUI _gui = { start_ext_form, use_form, form_draw, close_all_fwind, prev_blit,
             Nrsc_load, Nrsc_rcfix, Nrsc_gaddr, Nrsc_free }, *gui;
 extern char has_Geneva, *external_gui, *free_help;
 extern GRAPHICS *graphics;
+extern NEO_ACC nac;
 extern TREE maintree;
 extern OBJECT *wtree[7];
 extern int AES_handle, w_num, Geneva_ver;
@@ -219,7 +220,7 @@ void _x_help( int modal, char *topic, int caps )
   extern NEO_ACC nac;
   extern MOST *z;
 #ifdef DEBUG
-  void help_load( HELPCMD *h );
+  long help_load( HELPCMD *h );
 #endif
   
   if( !topic || !topic[0] ) topic = "NeoDesk";
@@ -266,7 +267,7 @@ void arrow_dial( int *msg )
 void load_set( SET_STRUCT *s )
 {
 #ifdef DEBUG
-  int set_start( SET_STRUCT *s );
+  long set_start( SET_STRUCT *s );
 
   set_start(s);
 #else

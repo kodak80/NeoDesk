@@ -150,7 +150,7 @@ void cdecl copy_init(void)
   }
   if( (long)c_buf&1 )
   {
-    (long)c_buf &= 0xFFFFFFFEL;
+    c_buf = (char *)((long)c_buf & 0xFFFFFFFEL);
     c_buflen--;
   }
   if( is_clip && c_buflen > 0 ) clip_ptrs(c_buflen);
@@ -969,7 +969,8 @@ int cdecl copy_a_file( char *src, char *dest, char *auxpath, int empty,
   int hand=0, i, can, dum;
   long len, l, whole_len;
   register char noerr=1, move;
-  register copy_struct *cs, cs2;
+  register copy_struct *cs;
+  copy_struct cs2;
   BUF_HDR *bh;
   char tvalid;
 

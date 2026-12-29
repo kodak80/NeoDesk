@@ -122,7 +122,8 @@ static FORM_TYPE forms[] = {
       x_find, 0L, 0L }		/* find */
     };
 
-void help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
+/* NEODESK1 takes a negative result for a TOS error */
+long help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
 {
   (*h->nac->bytecpy)( &cmd, h, sizeof(HELPCMD) );
   (*h->nac->bytecpy)( &set, &(z=cmd.nac->mas->most)->help, sizeof(HELP_SET) );
@@ -136,6 +137,7 @@ void help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
   cmd.modal = 1;
 #endif */
   help_main();
+  return 1L;
 }
 
 #include "fontlist.c"
@@ -198,7 +200,7 @@ void set_entries(void)
 }
 
 static void _spf(char *buf, char *fmt, ...) {
-  (*cmd.nac->mas->dopf)(buf, fmt, (unsigned int *)&...);
+  (*cmd.nac->mas->dopf)(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 
 void do_name( char *name )
@@ -327,13 +329,14 @@ long _read( int hand, long size, void *out )
 {
   static char buf[1024], *bufptr;
   int size0=size;
+  char *o=out;
   
   while( size )
   {
     if( buflen<=0 )
       if( (buflen=Fread(hand,sizeof(buf),bufptr=buf)) < 0 ) return -1L;
       else if( !buflen ) return size0-size;
-    *((char *)out)++ = *bufptr++;
+    *o++ = *bufptr++;
     buflen--;
     size--;
   }
@@ -361,7 +364,9 @@ unsigned char get_nyb(void)
 
 unsigned char get_byte(void)
 {
-  return get_nyb()<<4 | get_nyb();
+  unsigned char hi=get_nyb();
+
+  return hi<<4 | get_nyb();
 }
 
 void new_line( void )
@@ -479,7 +484,8 @@ void unpack(void)
     else if( dat==12 ) add_line( get_byte() );
     else if( dat==13 )
     {
-      i = (get_nyb()<<8) | get_byte();
+      i = get_nyb()<<8;
+      i |= get_byte();
       i = *(tbl2+1+i) - (long)(ptr = *(char **)(tbl2+i));
       ptr += (long)tbl2;
       while( i-- )
@@ -918,7 +924,7 @@ static int rc_intersect(Rect *r1, Rect *r2)
    return( r2->w > 0 && r2->h > 0 );
 }
 
-static int cdecl draw_text( PARMBLK *pb )
+int cdecl draw_text( PARMBLK *pb )
 {
   char *s, *t, dum, rev=0, und=0;
   int i, y, x, col, max, j;
@@ -1070,7 +1076,8 @@ int select_word( int x, int y )
   if( !*s || !und && is_sep(*s) ) return -1;
   if( *last++ == '\x1d' && und )
   {
-    ret = (*last++<<8) | *last;
+    ret = (last[0]<<8) | last[1];
+    last++;
     if( !geneva_fmt )
     {
       ret = (ret&0x7fff)/2 - 2;

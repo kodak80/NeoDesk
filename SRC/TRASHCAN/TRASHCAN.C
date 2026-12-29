@@ -381,7 +381,7 @@ int make_form( int num )
 void cdecl spf( char *buf, char *fmt, ... )     /* call NeoMaster's sprintf() */
                         /* ANSI C compilers probably won't like this one! */
 {
-  (*neo_acc->mas->dopf)( buf, fmt, &... );
+  (*neo_acc->mas->dopf)( buf, fmt, VARARGS(fmt) );
 }
 
 void ob_stat( OBJECT *o, int num, int true, int bit )
@@ -879,7 +879,7 @@ void read_data( OBJECT *o, F_TYPE *f )
         else
         {
           fname[i].dir = dir.att & S_IJDIR ? '\7' : ' ';
-          fname[i].len = ((unsigned)canw((int)dir.len)<<16L) | 
+          fname[i].len = ((unsigned long)(unsigned)canw((int)dir.len)<<16L) | 
               (unsigned)canw((int)(dir.len>>16));
           fname[i].time = canw(dir.time);
           fname[i].date = canw(dir.date);

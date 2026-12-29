@@ -528,7 +528,7 @@ void _put_pixel( int x, int y, int col )
   v_pline( vdi_hand, 2, xy );
 }
 
-char mouse_but;
+IVAR char mouse_but;
 int new_but( int buttn )
 {
   return(mouse_but = buttn);
@@ -584,11 +584,16 @@ void _show_mouse(void)
 }
 #pragma warn -par
 int save_x, save_y;
+#ifdef __GNUC__			/* the VDI wants x in D0 and y in D1 */
+int my_mov( int x, int y );
+__asm__( "\t.text\nmy_mov:\tmove.w\tsave_x,%d0\n\tmove.w\tsave_y,%d1\n\trts" );
+#else
 int my_mov( int x, int y )
 {
   y = save_y;
   return x = save_x;
 }
+#endif
 #pragma warn +par
 int get_pixel( int x, int y )
 {
@@ -597,8 +602,8 @@ int get_pixel( int x, int y )
   
   pixel.fd_addr = buf;
   pixel.fd_nplanes = _graphics.vplanes;		/* 004 */
-  for( i=16, b=buf; --i>=0; )
-    *((long *)b)++ = 0L;
+  for( i=16, b=buf; --i>=0; b+=2 )
+    *(long *)b = 0L;
   pxy[0] = pxy[2] = x;
   pxy[1] = pxy[3] = y;
   *(long *)&pxy[4] = *(long *)&pxy[6] = 0L;

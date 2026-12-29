@@ -30,7 +30,7 @@ Rect frect;
 void test_stage( int *buf );
 
 void cdecl spf( char *buf, char *fmt, ... ) {
-  (*neo_acc->mas->dopf)( buf, fmt, (unsigned int *)&... );
+  (*neo_acc->mas->dopf)( buf, fmt, (unsigned int *)VARARGS(fmt) );
 }
 
 /*%void get_ack(void)

@@ -28,7 +28,9 @@
 #define MagX_COOKIE 0x4D616758L
 
 extern void memclr( void *ptr, unsigned long num );
+#ifndef __GNUC__
 void breakpoint(void) 0x4afc;
+#endif
 
 #define rindex strrchr
 #define index  strchr
@@ -79,7 +81,7 @@ struct
 
 /********************************************************************/
 void cdecl spf( char *buf, char *fmt, ... ) {
-  (*lc->dopf)( buf, fmt, (unsigned int *)&... );
+  (*lc->dopf)( buf, fmt, (unsigned int *)VARARGS(fmt) );
 }
 /********************************************************************/
 void shorten_bb( BITBLK *bb )
@@ -129,6 +131,7 @@ int obfix( OBJECT *o, int count )
 void init_about(void)
 {
   int i, j, mult=3;
+  static char about_ver[32];
 
   rs_tedinfo[0].te_ptext = msg_ptr[27];
   rs_tedinfo[2].te_ptext = msg_ptr[28];
@@ -147,13 +150,19 @@ void init_about(void)
   j = (about[COPLOGO].ob_width = about[COPLOGO].ob_spec.bitblk->bi_wb<<mult) + 8;
   if( (i=about[0].ob_width) > j ) j = i;
   if( (i=about[5].ob_width) > j ) j = i+8;
+  /* "Release" and the version share a line: 24 letters + VER_COMP */
+  i = about[COPDATE-1].ob_width = about[COPDATE].ob_width =
+      (24+(int)sizeof(VER_COMP)-1)*char_w;
+  if( i+8 > j ) j = i+8;
   about[0].ob_width = j;
   for( i=2; i<ABHELP-1; i++ )
     if( about[i].ob_next==i+1 ) about[i].ob_x = (j-about[i].ob_width)>>1;
+  about[COPDATE].ob_x = about[COPDATE-1].ob_x;
 /*  about[ABHELP-1].ob_x = about[ABHELP-2].ob_x;*/
   about[1].ob_x = j-(about[1].ob_width=16);
 #ifndef DEMO
-  spf( about[COPDATE].ob_spec.tedinfo->te_ptext, "4.%02x %s", ABOUT_VER, __DATE__ );
+  spf( about[COPDATE].ob_spec.tedinfo->te_ptext=about_ver, "4.%02x%s %s",
+      ABOUT_VER, VER_COMP, __DATE__ );
 #else
   about[COPDATE-1].ob_spec.free_string[0] = 0;
   about[COPDATE].ob_spec.tedinfo->te_ptext[0] = 0;
@@ -416,8 +425,8 @@ long _exe_load( int mode, char *name, void *a0, int d0, char **strt, int open )
     cond_mouse( BUSYBEE );
     hand = exe_hand;	/* in case exe_hand>0 */
     if( was_open || (l=Fread( hand, sizeof(prghdr), &prghdr )) == sizeof(prghdr) &&
-        prghdr.sym && (l=Fseek( len=prghdr.text+prghdr.data+0x1c,
-        hand, 0 )) == len )
+        prghdr.sym && (l=Fseek( prghdr.text+prghdr.data+0x1c,
+        hand, 0 )) == prghdr.text+prghdr.data+0x1c )
       for(;;)
       {
         if( (l=Fread( hand, sizeof(archdr), &archdr )) != sizeof(archdr) )
@@ -448,7 +457,7 @@ nomem:      l = AENSMEM;
           text_buf = (unsigned char *)(start+l-TBUFSIZ-3);
           if( (l=decomp( archdr.total, hand, start )) == 0L )
           {
-            Mshrink( 0, prog, text_buf-prog );	/* throw away text_buf */
+            Mshrink( 0, prog, (char *)text_buf-prog );	/* throw away text_buf */
             if( (l=*(long *)(len=archdr.text+archdr.data+(long)start)) != 0 )
             {
               *((char *)len+archdr.fixup) = '\0';

@@ -10,6 +10,7 @@
 
 static int font_num, point_size, fonts, cw, ch;
 static OBJECT *wfontpop;
+#define have_fonts list_have_fonts     /* not the one in GRAPHICS.H */
 static char **sys_font, have_fonts;
 typedef struct
 {
@@ -65,7 +66,7 @@ void init_font( int *id, int *point )
   *point = point_size;
 }
 
-static int hide_if( OBJECT *tree, int truth, int idx )
+int hide_if( OBJECT *tree, int truth, int idx )
 {
   if( !truth ) tree[idx].ob_flags |= HIDETREE;
   else tree[idx].ob_flags &= ~HIDETREE;
@@ -213,7 +214,7 @@ void no_fonts(void)
   }
 }
 
-static void load_fonts(void)
+void load_fonts(void)
 {
   static int old;
 

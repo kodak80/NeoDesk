@@ -12,6 +12,28 @@
 #include "aes.h"
 #include "vdi.h"
 
+/* the address of the first argument after "last" in a function( ... ) */
+#ifdef __GNUC__
+  #define VARARGS(last) __builtin_next_arg(last)
+#else
+  #define VARARGS(last) &...
+#endif
+
+/* shown after the version number, to tell the builds apart */
+#ifdef __GNUC__
+  #define VER_COMP "-gcc"
+#else
+  #define VER_COMP ""
+#endif
+
+/* Changed by an interrupt or by assembler code. GCC must not keep these in a
+   register, or loops that wait for them never end. */
+#ifdef __GNUC__
+  #define IVAR volatile
+#else
+  #define IVAR
+#endif
+
 #ifndef AP_TERM                 /***** AES 4.x *****/
 
 #define PC10_AES

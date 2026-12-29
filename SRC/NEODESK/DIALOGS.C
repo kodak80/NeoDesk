@@ -167,9 +167,9 @@ extern MOST *z;
 extern MASTER *mas;
 extern TREE maintree;
 extern int w_num, w_handle, d_active, dum, wxref[], w_active, num_w_active, AES_handle,
-    moving;
+    moving, scnum;
 extern OBJECT *icons, *form, *menu, *popups;
-extern char *msg_ptr[], re_name, glob[], slash[], diskbuff[], tmpf[],
+extern char filename[], *msg_ptr[], re_name, glob[], slash[], diskbuff[], tmpf[],
     ext[3][5], tmpf[], volname[21], ifmt[], lfmt[], nfmt[], Nfmt[],
     ver_gt_12, crlf[], colon_slash[];
 extern int i_per_row[7], in_wind[7][2], max_itm[7][2];
@@ -813,7 +813,7 @@ FORM *duplic_form( FORM *old, FORM_TYPE *ft, int wnum )
   new->wind = wnum;
   dum = 0;	/* used in find_max */
   map_tree( old->tree, 0, -1, find_max );
-  if( ((void *)copy_ptr = new->copy = lalloc(++dum*sizeof(OBJECT)+4L,new->wind)) == 0 ) return 0L;
+  if( (copy_ptr = (long *)(new->copy = lalloc(++dum*sizeof(OBJECT)+4L,new->wind))) == 0 ) return 0L;
   *copy_ptr = 0L;
   w = w_num;
   w_num = old->wind;	/* so that short_path() will work right */
@@ -997,8 +997,12 @@ int find_parent( OBJECT *tree, int parent )
 {
   int lastobj;
 
-  while( tree[parent=tree[lastobj=parent].ob_next].ob_tail != lastobj &&
-      parent>=0 && lastobj );
+  do
+  {
+    lastobj = parent;
+    parent = tree[parent].ob_next;
+  }
+  while( tree[parent].ob_tail != lastobj && parent>=0 && lastobj );
   return(parent);
 }
 void form_draw( FORM *f, int num, int edit )
@@ -1274,7 +1278,8 @@ void filt_date( TEDINFO *ted, OBJECT *o, int idt, int m, int d, int y )
   if( (c = (char)idt) == 0 ) c = '/';
   for( i=0; i<3; i++ )
   {
-    *ptr++ = *ptr++ = *list++;
+    *ptr++ = *list;
+    *ptr++ = *list++;
     *ptr++ = c;
   }
   strcpy( ptr-1, msg_ptr[2] );
@@ -1965,7 +1970,7 @@ void set_boxes( OBJECT *o )
 int i_snap( OBJECT *o, FORM *f )
 {
   if( (snap_num = w_num) >= 0 && !group_desc[snap_num] ) snap_num = -1;
-  if( (SORTTEMP = lalloc(sizeof(ICONSAVE)*z->num_icons,snap_num)) == 0 )
+  if( (f->mem_ptr = lalloc(sizeof(ICONSAVE)*z->num_icons,snap_num)) == 0 )
       return 0;
   obj_true1( o, z->snap_resort, SNAPSORT );
   obj_true1( o, z->snap_over, SNAPOVER );
@@ -5981,7 +5986,8 @@ void point_down( FORM *f, int ind )
   if( WFONT[NWFONT].size < 3 ) return;
   /* find the next lower point size */
   redo_font(f);
-  if( (*graphics->vst_point)( pt=WFONT[NWFONT].size-1, &dum,
+  pt = WFONT[NWFONT].size-1;
+  if( (*graphics->vst_point)( pt, &dum,
       &dum, &dum, &dum ) <= pt )
   {
     WFONT[NWFONT].size = pt;
@@ -6525,8 +6531,8 @@ end:	  memcpy( z->macro, mac_buf, z->macro_len );
 	break;
       case MACRORMV:
 	ptr = mac + (i=chtoi(mac));
-	memcpy( z->macro, mac_buf, l=mac-mac_buf );	/* 003: copy first part */
-	memcpy( z->macro+l, ptr, z->macro_len - (ptr-mac_buf) );	/* 003: copy rest */
+	memcpy( z->macro, mac_buf, l=(char *)mac-(char *)mac_buf );	/* 003: copy first part */
+	memcpy( z->macro+l, ptr, z->macro_len - ((char *)ptr-(char *)mac_buf) );	/* 003: copy rest */
 	z->macro_rem += i;
 	if( (z->macro_len -= i) <= 2 )	/* 003: added */
 	    free_macros();
@@ -6536,7 +6542,7 @@ end:	  memcpy( z->macro, mac_buf, z->macro_len );
 	if( mac_get( o, MACROBOX ) )
 	{
 	  z->macr_play = 1;
-	  z->macptr = (z->macstrt = mac-mac_buf) + sizeof(int) +
+	  z->macptr = (z->macstrt = (char *)mac-(char *)mac_buf) + sizeof(int) +
 	      sizeof(int) + 21;
 	  goto end;
 	}

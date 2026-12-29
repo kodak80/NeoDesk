@@ -1754,7 +1754,9 @@ int goffset_objc( OBJECT *tree, int obj, int *xy )
       xy[0] += tree[obj].ob_x;
       xy[1] += tree[obj].ob_y;
     }
-    if( tree[obj=tree[lastobj=obj].ob_next].ob_tail == lastobj ) parent++;
+    lastobj = obj;
+    obj = tree[obj].ob_next;
+    if( tree[obj].ob_tail == lastobj ) parent++;
   }
   while( obj >= 0 && lastobj );
   return(1);
@@ -1833,8 +1835,12 @@ int gfind_parent( OBJECT *tree, int parent )
 {
   int lastobj;
 
-  while( tree[parent=tree[lastobj=parent].ob_next].ob_tail != lastobj &&
-      parent>=0 && lastobj );
+  do
+  {
+    lastobj = parent;
+    parent = tree[parent].ob_next;
+  }
+  while( tree[parent].ob_tail != lastobj && parent>=0 && lastobj );
   return(parent);
 }
 
@@ -2308,8 +2314,8 @@ dflt:	    ptr = ted->te_ptext+ted->te_txtlen-1;
 		}
 		else
 		{
-		  while(--i>=0)
-		    *ptr-- = *(ptr-1);
+		  for( ; --i>=0; ptr-- )
+		    *ptr = *(ptr-1);
 		  *ptr = key;
 		}
 		draw_l = strlen(ptr);
@@ -2464,7 +2470,11 @@ void trans_cicon( CICONBLK *c, CICON *best, int alloc )
   vlen = (len = (long)(d.fd_wdwidth<<1)*d.fd_h) * vplanes;
   if( (eq = best->num_planes == vplanes && !alloc) != 0 ) d.fd_addr = best->col_data;
   else if( (d.fd_addr = lalloc( vlen, -1 )) == 0L ) return;
-  if( alloc ) memcpy( best->col_data=d.fd_addr, best->col_data, vlen );
+  if( alloc )
+  {
+    memcpy( d.fd_addr, best->col_data, vlen );
+    best->col_data = d.fd_addr;
+  }
   else best->next_res = (CICON *)1L;
   fix_cicon((unsigned int *)best->col_data, len, best->num_planes, vplanes, &d);
   if( !eq ) best->col_data = d.fd_addr;
@@ -2476,7 +2486,11 @@ void trans_cicon( CICONBLK *c, CICON *best, int alloc )
       best->sel_data = 0L;
       return;
     }
-    if( alloc ) memcpy( best->sel_data=d.fd_addr, best->sel_data, vlen );
+    if( alloc )
+    {
+      memcpy( d.fd_addr, best->sel_data, vlen );
+      best->sel_data = d.fd_addr;
+    }
     fix_cicon((unsigned int *)best->sel_data, len, best->num_planes, vplanes, &d);
     if( !eq ) best->sel_data = d.fd_addr;
   }

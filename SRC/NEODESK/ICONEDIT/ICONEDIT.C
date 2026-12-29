@@ -427,9 +427,11 @@ void kick( char *path )
 static char key;
 static void encrypt( void *from, void *to, long size )
 {
+  char *t=to, *f=from;
+
   while( --size >= 0 )
   {
-    *((char *)to)++ = *((char *)from)++ ^ key;
+    *t++ = *f++ ^ key;
     key += 0x21;
   }
 }
@@ -650,7 +652,7 @@ void no_memory(void)
 }
 
 void _spf(char *buf, char *fmt, ...) {
-  (*_nac->mas->dopf)(buf, fmt, (unsigned int *)&...);
+  (*_nac->mas->dopf)(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 
 void map_tree( OBJECT *tree, void func( OBJECT *tree, int tmp ) )
@@ -760,7 +762,9 @@ void offset_objc( OBJECT *tree, int obj, int *x, int *y )
       *x += tree[obj].ob_x;
       *y += tree[obj].ob_y;
     }
-    if( tree[obj = tree[lastobj=obj].ob_next].ob_tail == lastobj ) parent++;
+    lastobj = obj;
+    obj = tree[obj].ob_next;
+    if( tree[obj].ob_tail == lastobj ) parent++;
   }
   while( obj >= 0 && lastobj );
 }
@@ -2022,7 +2026,8 @@ int i_editor( OBJECT *o, FORM *f )
   {
     old = *(Rect *)&o[IEDDESK].ob_x;
     o[IEDDESK].ob_x = j;
-    o[IEDDESK].ob_y = (j=o[IEDDISP].ob_y)+o[IEDDISP].ob_height+j;
+    j = o[IEDDISP].ob_y;
+    o[IEDDESK].ob_y = j+o[IEDDISP].ob_height+j;
     o[IEDDESK].ob_width = o[IEDDISP].ob_width + 4;
     o[IEDDESK].ob_height = o[IEDINVIS].ob_y + o[IEDINVIS].ob_height - o[IEDDESK].ob_y;
     o[IEDDIC1].ob_flags = o[IEDDIC1+1].ob_flags |= HIDETREE;
@@ -2241,7 +2246,11 @@ int write_img( char *name, int x, int y, int w, int h, int *data, int pl )
     {
       d = (*d2++ << x) & mask;
       if( w<=16 ) *o++ = d>>16;
-      else *((long *)o)++ = d;
+      else
+      {
+        *(long *)o = d;
+        o += 2;
+      }
     }
   (*_icneo->save_img)( name, &pic );
   lfree( pic.mfdb.fd_addr );
@@ -2333,7 +2342,8 @@ int paste_img( int x, int y, PICTURE *pic, long *d, int pl )
   {
     for( d2=d, s2=s, py=h; --py>=0; )
     {
-      *d2++ = (*d2 & ~mask) | ((*s2>>x) & mask);
+      *d2 = (*d2 & ~mask) | ((*s2>>x) & mask);
+      d2++;
       s2 = (long *)((int *)s2 + pic->mfdb.fd_wdwidth);
     }
     if( pic->mfdb.fd_nplanes != 1 ) s = (long *)((int *)s + pls);	/* if dithered, reuse same plane */
@@ -3785,11 +3795,11 @@ void read_cimg( int h, int w, int pl, int hand, int *iptr )
   while( --pl >= 0 )
   {
     read_impl( h, w, -1L, 0L, iptr, 0L, hand );
-    (char *)iptr += next;
+    iptr = (int *)((char *)iptr+next);
   }
 }
 
-#define RSC_ELEM(e) (is_new ? rsh.##e : ((RSHDR *)&rsh)->##e)
+#define RSC_ELEM(e) (is_new ? rsh.e : ((RSHDR *)&rsh)->e)
 
 int read_rsc_i( char *name, int f_hand, int wnum )
 {
@@ -4392,7 +4402,11 @@ badfile:  Fclose(f_hand);
       Fclose( f_hand );
     }
     _arrow();
-    if( was_open ) num_new0[i] = *num_icons[i=ewind_type[wnum]];
+    if( was_open )
+    {
+      i = ewind_type[wnum];
+      num_new0[i] = *num_icons[i];
+    }
     return( (*_nac->TOS_error)( (long)f_hand, 0 ) );
   }
   return(1);
@@ -5165,9 +5179,9 @@ int trans_icmenu( unsigned char *neo, unsigned char *iced, int num, int from_neo
   if( !no_xlate )
     if( from_neo )
     {
-      if( (p = strchr(neo,num)) != 0 ) return iced[p-neo];
+      if( (p = strchr((char *)neo,num)) != 0 ) return iced[p-(char *)neo];
     }
-    else if( (p = strchr(iced,num)) != 0 ) return neo[p-iced];
+    else if( (p = strchr((char *)iced,num)) != 0 ) return neo[p-(char *)iced];
   return(0);
 }
 

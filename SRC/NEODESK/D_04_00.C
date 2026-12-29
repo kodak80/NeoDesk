@@ -602,12 +602,13 @@ int bootsec( int drv, Bsec *boot )
   else if( errnum==CLIP_ERR ) errnum = 0;
   return( errnum==-1L ? 1 : errnum );
 }
+void end_qdir(void);
+int getbpb( char *path, int mult );
+
 int readboot( int drv )
 {
   char drive;
   int err;
-  void end_qdir(void);
-  int getbpb( char *path, int mult );
 
   if( drv == CLIP_LET ) return(CLIP_ERR);
   if( is_locked(drv) ) return LOCK_ERR;
@@ -1977,7 +1978,7 @@ long new_kbd(void)
 {
   return 0L;
 }
-#define bconvec *(long (**)(void))(0x51e+8)
+#define bconvec *(long (**)(void))(0x51e + 8)
 #pragma warn -rvl
 long kb_off(void)
 {
@@ -2062,7 +2063,7 @@ void edit_note( int x, int y )
     diskbuff[1] = *(ptr+1);
     i = strlen(mptr) + 3;
     memcpy( diskbuff+2, mptr, i-2 );
-    memcpy( ptr, ptr+i, z->notes+z->notes_len-(ptr+i) );
+    memcpy( ptr, ptr+i, z->notes+z->notes_len-((char *)ptr+i) );
     z->notes_len -= i;
     z->notes_rem += i;
     mptr = diskbuff+2;
@@ -3188,7 +3189,8 @@ void get_top_wind(void)
     i = (fs=&z->file[num_w_active][w_active])->type.p.pexec_mode;
     if( z->w[num_w_active].path[0] != CLIP_LET )
       if( i==PROG || i==BATCH || i==NPI ) app++;
-    ptr = find_extn(ptr = fs->name) + ptr;
+    ptr = fs->name;
+    ptr += find_extn(ptr);
     if( !strcmp( ptr, ".NPI" ) || i==NPI/*004*/ ) npi++;
     for( i=0; i<3; i++ )
       if( !strcmp( ptr, ext[i] ) ) load++;
@@ -3807,8 +3809,8 @@ void load_rsc( char *name, int center )
     if( !TT_vid && i==2 || TT_vid && i==6 ) menu_enable( -1, CHANGREZ, 0 );
   }
   get_d_icon(-1);
-  upsel[0] = upsel[1] = upself[0] = upsel[1] = -1;
-  dwnsel[0] = dwnsel[1] = dwnself[0] = dwnsel[1] = -1;
+  upsel[0] = upsel[1] = upself[0] = -1;
+  dwnsel[0] = dwnsel[1] = dwnself[0] = -1;
 }
 /********************************************************************/
 int cond_freecopy( int stat )
@@ -4207,7 +4209,7 @@ void m_showinf( int flag, int all )
   }
   else
   {
-    (long)showinf_icon.icons = -1L;	/* signals just one time through */
+    *(long *)&showinf_icon.icons = -1L;	/* signals just one time through */
     if( ed_wind_type(w_num) == EDW_DISK )
       if( !all || slashes(z->w[w_num].path)==1 ) drv_inf( w_num, z->w[w_num].path[0] );
       else
@@ -5284,8 +5286,16 @@ void add_ttp_param( SELICON_DESC *icon, int num, char *prog_path, int group, cha
       path = z->w[s->wnum].path;
       item = s->u.fs->name;
     }
-    else item = pathend(path=s->u.fs->grp_item->p.path)+path;
-  else item = pathend(path=z->programs[z->idat[s->u.desk_item-1].type-D_PROG].p.path)+path;
+    else
+    {
+      path = s->u.fs->grp_item->p.path;
+      item = path + pathend(path);
+    }
+  else
+  {
+    path = z->programs[z->idat[s->u.desk_item-1].type-D_PROG].p.path;
+    item = path + pathend(path);
+  }
   end = pathend(path);
   if( !docpath && (pathend(prog_path)!=end || strncmp( prog_path, path, end )) )
       add_ttp_str( path, end );
@@ -5379,7 +5389,7 @@ int group_run( char scan, char shift )
   for( i=0, gs=group_start; i<7; i++ )
     if( (gi=*gs++) != 0 )
       for( j=0; gi; j++ )
-        if( gi->key.scan==scan && gi->key.shift==shift )
+        if( gi->key.scan==(unsigned char)scan && gi->key.shift==(unsigned char)shift )
         {
           w = w_num;
           h = w_handle;
@@ -6069,7 +6079,9 @@ void offset_objc( OBJECT *tree, int obj, int *x, int *y )
       *x += tree[obj].ob_x;
       *y += tree[obj].ob_y;
     }
-    if( tree[obj = tree[lastobj=obj].ob_next].ob_tail == lastobj ) parent++;
+    lastobj = obj;
+    obj = tree[obj].ob_next;
+    if( tree[obj].ob_tail == lastobj ) parent++;
   }
   while( obj >= 0 && lastobj );
 }
@@ -6650,8 +6662,12 @@ void redraw_arrows(void)
 void cdecl redraw_desk( int x, int y, int w, int h, int num )
 {
   register int i;
-  Rect box;
+  Rect box, me;
 
+  me.x = x;
+  me.y = y;
+  me.w = w;
+  me.h = h;
   wind_update( BEG_UPDATE );
   if( list_current != 1 )
   {
@@ -6660,13 +6676,13 @@ void cdecl redraw_desk( int x, int y, int w, int h, int num )
       box = *(Rect *)&z->desk[0].ob_x;
       list_current = 1;
     }
-    else box = *(Rect *)&x;	/* valid because of cdecl */
+    else box = me;	/* valid because of cdecl */
     select( box, dtop_handle );
   }
   for( i=0; i<rects; i++ )
     if( list_current==1 )
     {
-      box = *(Rect *)&x;
+      box = me;
       if( rc_intersect( &list[i], &box ) )
           objc_draw( z->desk, num, 1, Xrect(box) );
     }
@@ -7447,8 +7463,9 @@ int slider(void)
   if( i_per_row[w_num] <= 0 ) i_per_row[w_num] = 1;
   for( snum=!ws->split; snum<(ws->split>=0?2:1); snum++ )
   {
+    i = icon_voff;
     extra[w_num][snum] = is_group ? 1 : (r[snum].h - (rows[w_num][snum] =
-	r[snum].h / (i=icon_voff)) * i > 2 ? i_per_row[w_num] : 0);
+	r[snum].h / i) * i > 2 ? i_per_row[w_num] : 0);
     if( is_group ) rows[w_num][snum] = r[snum].h >> 4;
     in_wind[w_num][snum] = rows[w_num][snum] * i_per_row[w_num];
     if( (max_itm[w_num][snum] = ((is_group ? group_rows[w_num] : witems)+i_per_row[w_num]-1) /
@@ -8914,7 +8931,7 @@ int main(void)
       Cconws( "Fixed Geneva 003 form_do. " );
 #endif
     }
-    ptr = (char *)(((G_COOKIE *)stack)->aes_funcs)+(0x600ae-0x5c8ae);
+    ptr = (char *)(((G_COOKIE *)stack)->aes_funcs)+(0x600ae - 0x5c8ae);
     if( *ptr == 0x54 )
     {
       *ptr = 0x5c;
@@ -9170,7 +9187,7 @@ multi:
 	while( *mac || *(mac+1) )
 	  if( *(mac+2) == emulti.mouse_k && *(mac+3) == k )
 	  {
-	    z->macptr = (z->macstrt = mac-z->macro) + sizeof(int) + sizeof(int) + 21;
+	    z->macptr = (z->macstrt = (char *)mac-z->macro) + sizeof(int) + sizeof(int) + 21;
 	    z->macr_play = 1;
 	    goto mumesag;
 	  }

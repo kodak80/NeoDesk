@@ -155,7 +155,11 @@ typedef struct rshdr2
 typedef struct
 {
   unsigned char shift, scan, ascii;
-} KEYCODE;
+}
+#ifdef __GNUC__
+__attribute__((aligned(2)))     /* 4 bytes, as Pure C makes it */
+#endif
+KEYCODE;
 typedef union
 {
   struct
@@ -220,7 +224,11 @@ typedef struct Settings
     struct
     {
       unsigned procman_details  :1;
+#ifdef __GNUC__                 /* can't be wider than an int */
+      unsigned reserved         :15, reserved2 :16;
+#else
       unsigned reserved         :31;
+#endif
     } s;
     unsigned long l;
   } flags2;

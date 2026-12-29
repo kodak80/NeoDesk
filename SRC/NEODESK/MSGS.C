@@ -172,7 +172,7 @@ macro is being recorded now.|Please end the macro.][Ok]",
 "Program",
 "[2][Group \"%s\" has|changed. Save it?][Save|Abandon|Cancel]",
 "%N of %N bytes free",			/* 140: changed for 003 */
-"%N of %N bytes free",			/* 003 */
+"%N of %N bytes free\0"/* unlike the one above: see NEO1MSGS.C */,			/* 003 */
 "%N out of %N in use",			/* 003 */
 "Program for NPI file:",
 "Save NPI file:",

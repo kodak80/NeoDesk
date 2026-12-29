@@ -88,9 +88,15 @@ void line_init(int bp)
   _vswr_mode( 1 );
 }
 
-static void cdecl draw_line( int i, ... )
+static void draw_line( int x1, int y1, int x2, int y2 )
 {
-  v_pline( vdi_hand, 2, &i );
+  int xy[4];
+
+  xy[0] = x1;
+  xy[1] = y1;
+  xy[2] = x2;
+  xy[3] = y2;
+  v_pline( vdi_hand, 2, xy );
 }
 
 void adjust_rect( OBJECT *obj, Rect *r, int frame )
@@ -410,7 +416,7 @@ int find_alt( OBJECT *ob, int obj )
           (c=*ptr)>='0' && c<='9' )
       {
         for( j=0; j<num_keys; j++ )
-          if( c == alt[j] ) break;
+          if( (unsigned char)c == alt[j] ) break;
         if( j==num_keys )
         {
           alt[j] = c;

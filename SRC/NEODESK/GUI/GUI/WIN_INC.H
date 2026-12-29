@@ -28,7 +28,8 @@ void    all_gadgets( int pl );
 void	alt_redraw( long tree, int obj, int undraw );
 void	_arrow_dial( int *msg );
 long    but_spec( OBJECT *o );
-int cdecl dragbox_graf( int blit, int *ox, int *oy, int gr_dwidth, ... );
+int	dragbox_graf( int blit, int *ox, int *oy, int w, int h, int x, int y,
+            int bx, int by, int bw, int bh );
 int	change_objc( OBJECT *tree, APP *ap, int obj, Rect *clip,
             int new, int redraw );
 void    choose_menu( Window *w );

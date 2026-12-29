@@ -17,7 +17,7 @@ static void fixy( int *i )
   *i = ((*i&0xFF)*char_h) + (*i>>8);
 }
 
-static int obfix( OBJECT *tree, int ind )
+int obfix( OBJECT *tree, int ind )
 {
   int *i = &tree[ind].ob_x;
 

@@ -135,8 +135,8 @@ int _mac_add( char *ptr, int len, int off )
 int _add_macro( int type, void *parms );
 int add_macro( int type, ... )
 {
-  if( !z->macro_func || (*z->macro_func)( type, &... ) )
-      return _add_macro( type, &... );
+  if( !z->macro_func || (*z->macro_func)( type, VARARGS(type) ) )
+      return _add_macro( type, VARARGS(type) );
   return 0;
 }
 int _add_macro( int type, void *parms )
@@ -368,8 +368,8 @@ static int xref( int to_mac, unsigned char *x, unsigned char *m, int num )
     m = x;
     x = p;
   }
-  if( (p=strchr(m,num)) == 0 ) return -1;
-  return *(x+(p-m));
+  if( (p=strchr((char *)m,num)) == 0 ) return -1;
+  return *(x+(p-(char *)m));
 }
 
 int macxref( int notgrp, int num )

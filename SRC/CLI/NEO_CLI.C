@@ -647,7 +647,7 @@ void force_cono( int flag )
 
 void cdecl spf( char *buf, char *fmt, ... )     /* call NeoMaster's sprintf() */
 {
-  call_w_save( (int (*)())neo_acc->mas->dopf, buf, fmt, &... );
+  call_w_save( (int (*)())neo_acc->mas->dopf, buf, fmt, VARARGS(fmt) );
 }
 
 char *pathend( char *ptr )
@@ -695,7 +695,7 @@ void ferrs( int num, char *fmt, ... )
 {
   char buf[200];
 
-  call_w_save( (int (*)())neo_acc->mas->dopf, buf, fmt, &... );
+  call_w_save( (int (*)())neo_acc->mas->dopf, buf, fmt, VARARGS(fmt) );
   errs( num, buf );
 }
 
@@ -1168,13 +1168,13 @@ void ack()
 
 void intswap( void *ptr1, void *ptr2, int num )
 {
-  int i;
+  int i, *p1=ptr1, *p2=ptr2;
 
   while( num-- )
   {
-    i = *(int *)ptr1;
-    *((int *)ptr1)++ = *(int *)ptr2;
-    *((int *)ptr2)++ = i;
+    i = *p1;
+    *p1++ = *p2;
+    *p2++ = i;
   }
 }
 
@@ -1253,7 +1253,7 @@ void vbl( void func() )
   Super((void *)stack);
 }
 
-extern char in_vbl;
+extern IVAR char in_vbl;
 char old_show, curs_hide;
 
 void vcurs_off(void)
@@ -1375,7 +1375,7 @@ void vcur( int force_off )
         mask2 = 0;
       }
       x = VPLANES<<1;
-      for( j=-1; ++j<char_h; (char *)scr0+=V_X_WR )
+      for( j=-1; ++j<char_h; scr0=(void *)((char *)scr0+V_X_WR) )
         for( scr=scr0, i=-1; ++i<VPLANES; scr++ )
         {
           *scr ^= mask;
@@ -4110,7 +4110,8 @@ int read_str(int ctrlz)
   mouse_vex(1);
   for(;;)
   {
-    i = read_key( (int)(((l=bconin(2)) >> 8) + (l&0xff)) );
+    l = bconin(2);
+    i = read_key( (int)((l >> 8) + (l&0xff)) );
     if( i==1 || ctrlz && i==4 ) break;
   }
   force_cur(1);
@@ -4775,7 +4776,8 @@ void doreturn()
     if( call_lev>=0 )
     {
       in_ctrlc = 0;
-      jump_to_line( call_line[call_lev--], call_pos[call_lev] );
+      call_lev--;
+      jump_to_line( call_line[call_lev+1], call_pos[call_lev+1] );
     }
     else ferrs( SYNTAX, wo, "RETURN", "CALL" );
 }
@@ -6844,7 +6846,8 @@ void view_hist(void)
   hide_mouse();
   *iptr++ = 0x10001L;
   *iptr++ = 0x10000L;
-  *((int *)iptr)++ = 15;
+  *(int *)iptr = 15;
+  iptr = (long *)((int *)iptr+1);
   if( (j = char_h) < 16 ) j += 2;
   iptr2 = iptr + (i=j);
   for( ; ++i<17; )

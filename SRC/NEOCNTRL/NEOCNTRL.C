@@ -18,7 +18,7 @@
 #define _CPU_COOKIE 0x5F435055L
 #define MAGC_COOKIE 0x4d674d63L
 #define IDT_cookie      0x5F494454L     /* "_IDT" */
-#define Hz_200		*(long *)0x4ba
+#define Hz_200		*(IVAR long *)0x4ba
 #define CWIND_TYPE	NAME|CLOSER|MOVER
 
 #define PHYSTOP     *((long *) 0x42E)
@@ -33,8 +33,8 @@
 #define palmode    ((int *) 0x448L)
 #define conterm    (*((char *) 0x484L))
 #define OS_version (*(int *)((*(long *)0x4F2)+2))
-#define MWMask	   (*(int *)0xff8924)
-#define MWData	   (*(int *)0xff8922)
+#define MWMask	   (*(IVAR int *)0xff8924)
+#define MWData	   (*(IVAR int *)0xff8922)
 #define Getblit()  Blitmode(-1)
 #define Setblit(a) Blitmode(a)
 
@@ -108,7 +108,7 @@ typedef union
 } KTIME;
 
 void spf( char *buf, char *fmt, ... ) {
-  dopf(buf, fmt, (unsigned int *)&... );
+  dopf(buf, fmt, (unsigned int *)VARARGS(fmt) );
 }
 void cdecl dopf(char *buf, char *fmt, unsigned int *ap) {
   char **pp, *ps, pad, lj, sign, larg;
@@ -290,7 +290,7 @@ void vclock(void)
   long off;
   
   if( !lc ) return;
-  if( (c=*lc->clock_cnt) != last_cnt )
+  if( (unsigned char)(c=*lc->clock_cnt) != last_cnt )
   {
     last_cnt = c;
     clock_last++;
@@ -1039,14 +1039,14 @@ void move_boxes(void)
   obj[CHIPBLIT].ob_height = obj[CHIPMCHC].ob_height <<= 1;
 }
 /********************************************************************/
-#define DMAsmode  *(char *)0xff8921
-#define DMAsctrl  *(char *)0xff8901
-#define DMAsbaseh *(char *)0xff8903
-#define DMAsbasem *(char *)0xff8905
-#define DMAsbasel *(char *)0xff8907
-#define DMAsendh  *(char *)0xff890f
-#define DMAsendm  *(char *)0xff8911
-#define DMAsendl  *(char *)0xff8913
+#define DMAsmode  *(IVAR char *)0xff8921
+#define DMAsctrl  *(IVAR char *)0xff8901
+#define DMAsbaseh *(IVAR char *)0xff8903
+#define DMAsbasem *(IVAR char *)0xff8905
+#define DMAsbasel *(IVAR char *)0xff8907
+#define DMAsendh  *(IVAR char *)0xff890f
+#define DMAsendm  *(IVAR char *)0xff8911
+#define DMAsendl  *(IVAR char *)0xff8913
 void DMA_sound( int flag )
 {
   long l, stack;
@@ -1457,7 +1457,8 @@ void conv_date( int *date, int m, int d, int y, char *fmt )
   for( i=0; i<3; i++ )
   {
     date[i] = *arr[i];
-    *fmt++ = *fmt++ = *list++;
+    *fmt++ = *list;
+    *fmt++ = *list++;
     *fmt++ = c;
   }
   *(fmt-1) = 0;

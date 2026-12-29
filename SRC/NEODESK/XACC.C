@@ -209,7 +209,8 @@ static void XAccSendAccClose(void)
 
 int AppLoaded(char *app)
 {
-	register char buf[9], *p, *q;
+	char buf[9];
+	register char *p, *q;
 	register int i,id;
 
 	if (app==NULL)
@@ -244,7 +245,7 @@ int AppLoaded(char *app)
 void XAccBroadCast(int *msg)
 {
 	register XAcc *xacc;
-	register char name[10];
+	char name[10];
 	register int i;
 	int next,type,id;
 	int dummy,search;
@@ -267,7 +268,7 @@ void XAccBroadCast(int *msg)
 
 void _XAccSendStartup(char *xacc_name, char *av_name, int Avmsgs,int Vamsgs, int xacc_msgs)
 {
-	register char name[10], *buf; /*, *p;*/
+	char name[10], *buf; /*, *p;*/
 /*	int xacc_size,av_size;*/
 	int i,next,type,id,dummy,search;
 

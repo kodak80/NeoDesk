@@ -455,6 +455,7 @@ errvec:	move	d5, sr
 	move.l	(sp)+, $8.w
 	rts
 
+mgreg reg d4-d5/a0/a4-a5        ; PASM 1.0 needs this before its first use
 crash:    clr.l     proc_mag.w
 ;;;;          clr.l     open_wind
           movem.l   #mgreg, -(a7)
@@ -569,7 +570,6 @@ t1reg reg d0/a0-a1              ; critical for pexec
         dc.b    'XBRA'
         dc.b    'NLdr'
 dosvec: ds.l    1
-mgreg reg d4-d5/a0/a4-a5
 my_gemdos:
           cmpi.l    #$12345678, proc_mag.w
           beq.b     crash1

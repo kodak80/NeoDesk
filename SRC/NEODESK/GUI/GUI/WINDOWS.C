@@ -173,6 +173,7 @@ void newtop( int type, int hand, int id )
   }
 }
 
+#define no_memory wind_no_memory	/* not the one in GUILOAD.C */
 static void no_memory(void)
 {
   form_error( IENSMEM );
@@ -976,17 +977,19 @@ void change_oldcol( int colors[2][WGSIZE+1], int num, int i1, int i0 )
     }
 }
 
+static int set_window( SWT *t );
+
 int _set_window( int handle, int field, ... )
 {
-  static int set_window( SWT *t );
   SWT t;
+  int *arg = (int *)VARARGS(field);
   
   t.handle = handle;
   t.change = field;
-  t.i1 = *(int *)&...;
-  t.i2 = *((int *)&...+1);
-  t.i3 = *((int *)&...+2);
-  t.i4 = *((int *)&...+3);
+  t.i1 = *arg;
+  t.i2 = *(arg+1);
+  t.i3 = *(arg+2);
+  t.i4 = *(arg+3);
   wind_app = 0L;
   return set_window(&t);
 }
@@ -1340,7 +1343,7 @@ draw:   recalc_window( handle, wind, -1L );
       }
       break;
     case X_WF_OBJHAND:
-      wind->objhand = *(int cdecl(**)(int hand, int obj))&t->i1;
+      *(long *)&wind->objhand = *(long *)&t->i1;
       break;
     default:
       DEBUGGER(WNSET,UNKTYPE,t->change);
@@ -1349,7 +1352,7 @@ draw:   recalc_window( handle, wind, -1L );
   return(1);
 }
 
-static int hide_if( OBJECT *tree, int truth, int idx )
+int hide_if( OBJECT *tree, int truth, int idx )
 {
   if( !truth ) tree[idx].ob_flags |= HIDETREE;
   else tree[idx].ob_flags &= ~HIDETREE;
@@ -2024,7 +2027,7 @@ int _wind_get( int handle, int type, ... )
   Window *wind, *w;
   int h, h1, pl, id;
   Rect *r, rect1;
-  int **i = (int **)&...;
+  int **i = (int **)VARARGS(type);
   OBJECT **o;
   long l;
 
@@ -2192,7 +2195,7 @@ norec:  r = &norect;
       break;
     case X_WF_OBJHAND:
       o = (OBJECT **)(((long)**i<<8)|**(i+1));
-      *(int cdecl (**)(int hand, int obj))o = wind->objhand;
+      *(long *)o = *(long *)&wind->objhand;
       break;
     case X_WF_DIALEDIT:
       *(*i++) = wind->dial_edit;

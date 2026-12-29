@@ -34,7 +34,7 @@ static NEO_ACC *neo_acc;
 #ifdef TEST
 int main( int argc, char *argv[] )
 #else
-int set_start( SET_STRUCT *s )	/* must be first */
+long set_start( SET_STRUCT *s )	/* must be first */
 #endif
 {
   char rsc[120];
@@ -186,7 +186,7 @@ static void form_draw( FORM *f, int num )
 }
 
 static void spf(char *buf, char *fmt, ...) {
-  (*neo_acc->mas->dopf)(buf, fmt, (unsigned int *)&...);
+  (*neo_acc->mas->dopf)(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 
 void k_set( OBJECT *o, FORM *f, int draw )

@@ -1,3 +1,5 @@
+/* No two strings here may be the same, not even the empty ones: GCC would
+   store them once, but the .MSG file is read into the space they take up. */
 char *msg_ptr[] = { 
     /*  0 */ "Data on this drive may be|damaged! Please check the|connections and\
  be sure|there is a disk.",
@@ -34,11 +36,11 @@ containing that file|into drive %c to continue.][Continue|Quit]",
     /* 28 */ "All Rights Reserved.",
     /* 29 */ "Release",
     /* 30 unused */ "",
-    /* 31 unused */ "",
-    /* 32 unused */ "",
-    /* 33 unused */ "",
-    /* 34 unused */ "",
+    /* 31 unused */ "\0",
+    /* 32 unused */ "\0\0",
+    /* 33 unused */ "\0\0\0",
+    /* 34 unused */ "\0\0\0\0",
     /* 35 */ "[3][This operation requires|more memory than is|permitted in the Memory|\
 dialog. Proceed anyway?][Continue|Cancel]",
     /* 36 */ "[1][There is not enough|free memory for this|operation][Cancel]",
-    /* 37 */ "" };
+    /* 37 */ "\0\0\0\0\0" };

@@ -255,7 +255,7 @@ int x_key( unsigned char num, char *tbl )
   int i;
 
   for( i=128; --i>=0; )
-    if( *tbl++==num )
+    if( (unsigned char)*tbl++==(unsigned char)num )
     {
       lastkey = ((127-i)<<8) | num;
       return 1;
@@ -326,7 +326,7 @@ int _lfreeall( int id )
   return (*mas->lfreeall)( id<0 ? id : 1000+id );
 }
 
-static void close_all( APP *ap, int all )
+void close_all( APP *ap, int all )
 {
   Window *w, *w2;	/* added look ahead for 003 */
 
@@ -419,7 +419,7 @@ void no_memory(void)
 }
 
 void spf(char *buf, char *fmt, ...) {
-  (*mas->dopf)(buf, fmt, (unsigned int *)&...);
+  (*mas->dopf)(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 #endif
 
@@ -429,7 +429,7 @@ void fix_cicon( unsigned int *col_data, long len, int old_planes, int new_planes
   (*nac->xfix_cicon)( col_data, len, old_planes, new_planes, s, 1 );
 }
 
-static char *pathend( char *ptr )
+char *pathend( char *ptr )
 {
   char *s;
   

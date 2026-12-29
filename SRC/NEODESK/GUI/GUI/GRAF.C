@@ -179,12 +179,22 @@ int _graf_dragbox( GDBO *go, GDB *g, int mode )
   return(1);
 }
 
-int cdecl dragbox_graf( int blit, int *ox, int *oy, int gr_dwidth, ... )
+int dragbox_graf( int blit, int *ox, int *oy, int w, int h, int x, int y,
+    int bx, int by, int bw, int bh )
 {
   int i;
   GDBO o;
+  GDB g;
 
-  i = _graf_dragbox( &o, (GDB *)&gr_dwidth, blit );
+  g.w = w;
+  g.h = h;
+  g.x = x;
+  g.y = y;
+  g.bx = bx;
+  g.by = by;
+  g.bw = bw;
+  g.bh = bh;
+  i = _graf_dragbox( &o, &g, blit );
   *ox = o.x;
   *oy = o.y;
   return(i);

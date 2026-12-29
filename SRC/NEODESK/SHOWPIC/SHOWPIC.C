@@ -876,8 +876,9 @@ void tc24_to_16(void)
   o = picture->mfdb.fd_addr;
   for( l=picture->len; (l-=3)>=0; )
   {
-    w = !rgb15 ? ((*i++ & 0xF8)<<(11-3)) | ((*i++ & 0xFC)<<(5-2)) | (*i++ >> 3) :
-       ((*i++ & 0xF8)<<(10-3)) | ((*i++ & 0xF8)<<(5-3)) | (*i++ >> 3);
+    w = !rgb15 ? ((i[0] & 0xF8)<<(11-3)) | ((i[1] & 0xFC)<<(5-2)) | (i[2] >> 3) :
+       ((i[0] & 0xF8)<<(10-3)) | ((i[1] & 0xF8)<<(5-3)) | (i[2] >> 3);
+    i += 3;
     if( intel )
     {
       *o++ = w;
@@ -1793,20 +1794,28 @@ int load_pic( int hand0, char *filename, PICTURE **pic, char *title )
 
 unsigned int *copy2( unsigned int *to, unsigned int *from )
 {
-  *((char *)to)++ = *((char *)from)++;
-  *((char *)to)++ = *((char *)from);
-  return to;
+  char *t=(char *)to, *f=(char *)from;
+
+  *t++ = *f++;
+  *t++ = *f;
+  return (unsigned int *)t;
 }
 
 unsigned int *copy3( unsigned int *to, unsigned int *from )
 {
-  *((char *)to)++ = *((char *)from)++;
-  *((char *)to)++ = *((char *)from)++;
-  *((char *)to)++ = *((char *)from);
-  return to;
+  char *t=(char *)to, *f=(char *)from;
+
+  *t++ = *f++;
+  *t++ = *f++;
+  *t++ = *f;
+  return (unsigned int *)t;
 }
 
+#ifdef __GNUC__
+  static unsigned int rol( unsigned int n ) { return n<<1 | n>>15; }
+#else
 unsigned int rol( int n ) 0xE358;
+#endif
 
 #ifndef GNVAHELP
 int rsz_to_stand( PICTURE *p )
@@ -1816,6 +1825,9 @@ int rsz_to_stand( PICTURE *p )
   return 0;
 }
 #endif
+
+/* add bytes to a pointer of any type */
+#define ADDP(p,n) (p = (void *)((char *)(p)+(n)))
 
 int resize_x( PICTURE *p, int new )
 {
@@ -1888,17 +1900,17 @@ int resize_x( PICTURE *p, int new )
         (*copyfunc)( op, ip );
         for( x=new+1, d=d0; --x>=0; )
         {
-          (char *)op += i;
+          ADDP(op,i);
           if( d<0 ) d += i1;
           else
           {
-            (char *)ip += i;
+            ADDP(ip,i);
             d += i2;
           }
           (*copyfunc)( op, ip );
         }
-        (char *)ip = (char *)ip2 += o;
-        (char *)op = (char *)op2 += y;
+        ip = ADDP(ip2,o);
+        op = ADDP(op2,y);
       }
   }
   else
@@ -1936,17 +1948,17 @@ int resize_x( PICTURE *p, int new )
         (*copyfunc)( op, ip );
         for( x=old+1, d=d0; --x>=0; )
         {
-          (char *)ip += i;
+          ADDP(ip,i);
           if( d<0 ) d += i1;
           else
           {
-            (char *)op += i;
+            ADDP(op,i);
             d += i2;
             (*copyfunc)( op, ip );
           }
         }
-        (char *)ip = (char *)ip2 += o;
-        (char *)op = (char *)op2 += y;
+        ip = ADDP(ip2,o);
+        op = ADDP(op2,y);
       }
   }
   lfree(ip0);
@@ -1988,16 +2000,16 @@ int resize_y( PICTURE *p, int new )
       memcpy( op, ip, w );
       for( x=new+1, d=d0; --x>=0; )
       {
-        (char *)op += w;
+        ADDP(op,w);
         if( d<0 ) d += i1;
         else
         {
-          (char *)ip += w;
+          ADDP(ip,w);
           d += i2;
         }
         memcpy( op, ip, w );
       }
-      (char *)ip = (char *)ip2 += pls;
+      ip = ADDP(ip2,pls);
     }
   }
   else
@@ -2010,16 +2022,16 @@ int resize_y( PICTURE *p, int new )
       memcpy( op, ip, w );
       for( x=old+1, d=d0; --x>=0; )
       {
-        (char *)ip += w;
+        ADDP(ip,w);
         if( d<0 ) d += i1;
         else
         {
-          (char *)op += w;
+          ADDP(op,w);
           d += i2;
           memcpy( op, ip, w );
         }
       }
-      (char *)op = (char *)ip2 += pls;
+      op = ADDP(ip2,pls);
     }
   }
   lfree(ip0);
@@ -2308,6 +2320,7 @@ int load_desk_pic(void)
 
 int view_pic( int hand, char *name )
 {
+  extern char *msg_ptr[];
   PICTURE *pic;
   int ret;
   extern MOST *z;

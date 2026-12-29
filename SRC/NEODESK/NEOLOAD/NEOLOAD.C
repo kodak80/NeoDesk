@@ -14,7 +14,7 @@ struct linea_init { int dum; };	/* included for neocommn.h */
 
 /* SET STACK SIZE TO 1024!!! */
 
-#define VER_STR	     "\r\nNeoDesk � Loader v. 4.06 resident\r\n"
+#define VER_STR	     "\r\nNeoDesk � Loader v. 4.06" VER_COMP " resident\r\n"
 #define hdv_mediach  *((long **)0x47E)
 #define hdv_rw       *((long **)0x476)
 #define hdv_bpb      *((long **)0x472)
@@ -100,13 +100,13 @@ void quit( int stat )
 
 /********************************************************************/
 void cdecl spf(char *buf, char *fmt, ...) {
-  dopf(buf, fmt, (unsigned int *)&...);
+  dopf(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 void cdecl dopf(char *buf, char *fmt, ...) {
   char **pp, *ps, pad, lj, sign, larg;
   unsigned long n, *lp;
   register int c, w;
-  unsigned int *ap = *(unsigned int **)...;
+  unsigned int *ap = *(unsigned int **)VARARGS(fmt);
   
   while( (c = *fmt++) != 0 ){
     if (c == '%') {
@@ -131,7 +131,7 @@ void cdecl dopf(char *buf, char *fmt, ...) {
         case 'k':
             spf( buf, "%02x %02x %02x", (*(KEYCODE **)ap)->shift,
                 (*(KEYCODE **)ap)->scan, (*(KEYCODE **)ap)->ascii );
-            ((KEYCODE **)ap)++;
+            ap += sizeof(KEYCODE *)/sizeof(*ap);
             buf += strlen(buf);
             break;
         case 'v':

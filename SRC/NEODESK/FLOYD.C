@@ -77,8 +77,9 @@ void pall_rgb( PICTURE *fi )
   pix = (unsigned int *)&fi->intens[0][0];
   for( i=fi->colors; --i>=0; )
   {
-    rgb = ((long)(*pix++ * 30) + (long)(*pix++ * 59) +
-        (long)(*pix++ * 11)) * 64 / 100000;
+    rgb = ((long)(pix[0] * 30) + (long)(pix[1] * 59) +
+        (long)(pix[2] * 11)) * 64 / 100000;
+    pix += 3;
     *pal++ = &floydbytes[rgb][0];
   }
 }
@@ -94,10 +95,10 @@ unsigned int *rgb2( unsigned int *v, int *val )
 
 unsigned int *rgb3( unsigned int *v, int *val )
 {
-  *val = ( *((unsigned char *)v)++ * 30 +
-           *((unsigned char *)v)++ * 59 +
-           *((unsigned char *)v)++ * 11 ) * 64L / 25500L;
-  return v;
+  unsigned char *c = (unsigned char *)v;
+
+  *val = ( c[0] * 30 + c[1] * 59 + c[2] * 11 ) * 64L / 25500L;
+  return (unsigned int *)(c+3);
 }
 
 void ditherpal( PICTURE *fi, int extra )

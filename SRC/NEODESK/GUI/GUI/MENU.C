@@ -29,6 +29,7 @@ int mnuk_out, *menu_buf;
 MENU sub_pop;
 unsigned long entry_tic, scroltic1, scroltic2, pop_tic;
 static ACC_LIST *sorted_acc;
+#define m_obj menu_m_obj        /* not the one in WIN_VAR.H */
 static int m_obj, up, down, first, last, sfirst, sprev /* last non-scrollable obj */, stop, sbot;
 static OBJECT *m_start;
 char have_mvec, g_mb, did_mclick;
@@ -101,7 +102,7 @@ static int find_equiv(OBJECT *ob, int obj)
         {
           if( (k = *s)>='a' && k<='z' ) k&=0xdf;
           for( i=0; i<128; i++ )
-            if( keys[i]==k )
+            if( (unsigned char)keys[i]==(unsigned char)k )
             {
               ob->ob_state |= i<<8;
               ob->ob_flags |= shift<<13;

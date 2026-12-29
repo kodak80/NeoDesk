@@ -53,7 +53,9 @@ Differences from the released 4.06
   - PCSTART.O is used in place of PCSTARTN.O, which was not published. It
     is the same code plus a check for a maths chip.
   - The released 4.06 crashes on an ST (68000) when Help is opened. This
-    build does not. The cause was not found.
+    build does not. HELP.EXE never returned a result, but NEODESK1 checked
+    it for an error; that may be the cause, and is fixed.
+  - In colour, "Error in .NIC file format" could appear at the start. Fixed.
 
 Tested in Hatari: TOS 1.04, 4 MB ST, mono, next to the released 4.06: the
 desktop, windows, menus, About, a settings dialog, the icon editor, copying

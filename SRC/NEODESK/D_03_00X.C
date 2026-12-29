@@ -21,6 +21,9 @@ extern GUI *gui;
 
 extern char *msg_ptr[], is_bee, has_mint, ver_gt_10;
 extern MOST *z;
+extern MASTER *mas;
+extern LoadCookie *lc;
+extern int AES_handle;
 extern int w_num, clsizb[7], alt_acc[MAX_NEO_ACC];
 extern int use_8x16;
 extern GROUP_DESC *group_desc[7];
@@ -181,7 +184,7 @@ char *skip_num( char *buf )
 }
 int cdecl sscnf( char *buf, char *fmt, ... )
 {
-  return( sscnf_( buf, fmt, (int **)&... ) );
+  return( sscnf_( buf, fmt, (int **)VARARGS(fmt) ) );
 }
 int sscnf_( char *buf, char *fmt, int **arg )
 {
@@ -277,16 +280,16 @@ void fpf(int fh, char *fmt, ...) {
   extern MASTER *mas;
   extern char diskbuff[];
   
-  (*mas->dopf)(diskbuff, fmt, (unsigned int *)&...);
+  (*mas->dopf)(diskbuff, fmt, (unsigned int *)VARARGS(fmt));
   cFwrite( fh, (long)strlen(diskbuff), diskbuff );
 }
 void spf(char *buf, char *fmt, ...) {
   extern MASTER *mas;
-  (*mas->dopf)(buf, fmt, (unsigned int *)&...);
+  (*mas->dopf)(buf, fmt, (unsigned int *)VARARGS(fmt));
 }
 void spfcat(char *buf, char *fmt, ...) {
   extern MASTER *mas;
-  (*mas->dopf)(buf+strlen(buf), fmt, (unsigned int *)&...);
+  (*mas->dopf)(buf+strlen(buf), fmt, (unsigned int *)VARARGS(fmt));
 }
 /*****************************************************************/
 void bee(void)
@@ -678,7 +681,7 @@ void cmfree( char **ptr )
 /********************************************************************/
 void obj_enab( OBJECT *form, int truth, int num, ... )
 {
-  int *arg = &...;
+  int *arg = VARARGS(num);
 
   while( --num>=0 )
     if( !truth ) form[*arg++].ob_state |= DISABLED;
@@ -686,7 +689,7 @@ void obj_enab( OBJECT *form, int truth, int num, ... )
 }
 void obj_selec( OBJECT *form, int truth, int num, ... )
 {
-  int *arg = &...;
+  int *arg = VARARGS(num);
 
   while( --num>=0 )
     if( !truth ) form[*arg++].ob_state &= ~SELECTED;
@@ -895,7 +898,7 @@ int main_equivs( int *event, int sh, int key, int *buf )
     if( prn_alloc_hand==-1 ) return;
     memstat( &in, &all );
     spf( temp, "%X ", Supexec(_timer) );
-    (*mas->dopf)(temp+strlen(temp), str, (unsigned int *)&...);
+    (*mas->dopf)(temp+strlen(temp), str, (unsigned int *)VARARGS(str));
     spfcat( temp, " \t%D of %D in use\r\n", in, all );
     cFwrite( prn_alloc_hand, (long)strlen(temp), temp );
   }
@@ -1215,9 +1218,11 @@ int fix_icon( ICONBUF *ib )
 char key;
 static void encrypt( void *from, void *to, long size )
 {
+  char *t=to, *f=from;
+
   while( --size >= 0 )
   {
-    *((char *)to)++ = *((char *)from)++ ^ key;
+    *t++ = *f++ ^ key;
     key += 0x21;
   }
 }
@@ -1395,7 +1400,7 @@ int read_nic( int hand, int some, NIC_INFO *nif, ICONBUF **start, int *num_icons
             ni.planes = neo4 ? MAX_SIZE4	/* Neo 4 format: use 0x44 */
                   : OLD_PLANES;			/* Otherwise use 2 */
             ni.readicon = rez;
-            if( (i=(*(int (*)( int h, int ent, NEO_ICON *ni ))code)
+            if( (i=(*(int (*)( int h, long ent, NEO_ICON *ni ))code)
                 ( hand, entry, &ni )) == -2 ) softerr=1;       	/* used to set err++ */
             else if( !i )
               if( !ni.type )	/* desktop pattern */

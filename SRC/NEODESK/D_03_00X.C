@@ -1395,7 +1395,7 @@ int read_nic( int hand, int some, NIC_INFO *nif, ICONBUF **start, int *num_icons
             ni.planes = neo4 ? MAX_SIZE4	/* Neo 4 format: use 0x44 */
                   : OLD_PLANES;			/* Otherwise use 2 */
             ni.readicon = rez;
-            if( (i=(*(int (*)( int h, int ent, NEO_ICON *ni ))code)
+            if( (i=(*(int (*)( int h, long ent, NEO_ICON *ni ))code)
                 ( hand, entry, &ni )) == -2 ) softerr=1;       	/* used to set err++ */
             else if( !i )
               if( !ni.type )	/* desktop pattern */

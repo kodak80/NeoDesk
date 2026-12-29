@@ -879,7 +879,7 @@ void read_data( OBJECT *o, F_TYPE *f )
         else
         {
           fname[i].dir = dir.att & S_IJDIR ? '\7' : ' ';
-          fname[i].len = ((unsigned)canw((int)dir.len)<<16L) | 
+          fname[i].len = ((unsigned long)(unsigned)canw((int)dir.len)<<16L) | 
               (unsigned)canw((int)(dir.len>>16));
           fname[i].time = canw(dir.time);
           fname[i].date = canw(dir.date);

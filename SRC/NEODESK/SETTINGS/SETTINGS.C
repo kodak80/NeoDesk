@@ -34,7 +34,7 @@ static NEO_ACC *neo_acc;
 #ifdef TEST
 int main( int argc, char *argv[] )
 #else
-int set_start( SET_STRUCT *s )	/* must be first */
+long set_start( SET_STRUCT *s )	/* must be first */
 #endif
 {
   char rsc[120];

@@ -219,7 +219,7 @@ void _x_help( int modal, char *topic, int caps )
   extern NEO_ACC nac;
   extern MOST *z;
 #ifdef DEBUG
-  void help_load( HELPCMD *h );
+  long help_load( HELPCMD *h );
 #endif
   
   if( !topic || !topic[0] ) topic = "NeoDesk";
@@ -266,7 +266,7 @@ void arrow_dial( int *msg )
 void load_set( SET_STRUCT *s )
 {
 #ifdef DEBUG
-  int set_start( SET_STRUCT *s );
+  long set_start( SET_STRUCT *s );
 
   set_start(s);
 #else

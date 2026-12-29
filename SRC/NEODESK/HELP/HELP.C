@@ -122,7 +122,8 @@ static FORM_TYPE forms[] = {
       x_find, 0L, 0L }		/* find */
     };
 
-void help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
+/* NEODESK1 takes a negative result for a TOS error */
+long help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
 {
   (*h->nac->bytecpy)( &cmd, h, sizeof(HELPCMD) );
   (*h->nac->bytecpy)( &set, &(z=cmd.nac->mas->most)->help, sizeof(HELP_SET) );
@@ -136,6 +137,7 @@ void help_load( HELPCMD *h )	/************* MUST BE FIRST!! *************/
   cmd.modal = 1;
 #endif */
   help_main();
+  return 1L;
 }
 
 #include "fontlist.c"
